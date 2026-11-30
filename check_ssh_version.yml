@@ -13,7 +13,7 @@
       ansible.builtin.set_fact:
         ssh_ver: "{{ (ssh_output.stdout | default('') | regex_search('OpenSSH_[^,\\s]+')) or (ssh_output.stderr | default('') | regex_search('OpenSSH_[^,\\s]+')) or 'Unknown/Failed' }}"
 
-    - name: Display SSH Version on console
+    - name: Display SSH Version per host
       ansible.builtin.debug:
         msg: "{{ inventory_hostname }} ({{ ansible_host | default(inventory_hostname) }}) -> {{ ssh_ver }}"
 
@@ -23,7 +23,7 @@
   tasks:
     - name: Save report to CSV file
       ansible.builtin.copy:
-        dest: "./ssh_versions_report.csv"
+        dest: "/tmp/ssh_versions_report.csv"
         content: |
           Hostname,IP,SSH_Version
           {% for host in groups['all'] %}
@@ -33,10 +33,10 @@
 
     - name: Print summary table
       ansible.builtin.debug:
-        msg:
-          - "================= SSH VERSION SUMMARY ================="
+        msg: |
+          ================= SSH VERSION SUMMARY =================
           {% for host in groups['all'] %}
-          - "{{ '%-30s' | format(host) }} | {{ '%-15s' | format(hostvars[host]['ansible_host'] | default(host)) }} | {{ hostvars[host]['ssh_ver'] | default('Unreachable') }}"
+          {{ '%-30s' | format(host) }} | {{ '%-15s' | format(hostvars[host]['ansible_host'] | default(host)) }} | {{ hostvars[host]['ssh_ver'] | default('Unreachable') }}
           {% endfor %}
-          - "======================================================="
+          =======================================================
       run_once: true
